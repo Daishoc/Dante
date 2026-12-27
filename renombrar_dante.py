@@ -63,4 +63,22 @@ suelta = re.compile(r"(?<![A-Za-z./:-])Heronite(?![A-Za-z/-])")
 for r in pathlib.Path("crates/i18n/locales").rglob("*.json"):
     total += editar(r, lambda t: suelta.sub("Dante", t))
 
+# 5. Iconos con la D
+import shutil
+for origen, destino in (("dante.ico", "packaging/windows/heronite.ico"),
+                        ("dante.png", "app/assets/app-icon/graphite.png"),
+                        ("dante-small.png", "app/assets/app-icon/graphite-small.png")):
+    shutil.copyfile(origen, destino)
+
+# 6. Título de ventanas, bandeja, avisos y propiedades del .exe
+for ruta in ("app/src/system/hub/window.rs", "app/src/system/tray/menu_window.rs",
+             "app/src/system/tray/windows.rs", "app/src/quick_launch/window.rs",
+             "app/src/overlay/window/windows.rs", "app/src/main.rs", "app/src/quick_launch/run.rs",
+             "app/src/services/clients/run.rs", "app/src/services/downloads/updates.rs",
+             "app/src/system/hub/events.rs", "app/src/system/hub/launch.rs",
+             "app/src/pages/settings/about.rs", "app/src/pages/settings/console/sidebar.rs"):
+    total += editar(ruta, lambda t: re.sub(r'"Heronite(?=["\s])', '"Dante', t))
+total += editar("app/build.rs", lambda t: re.sub(
+    r'(VALUE "(?:CompanyName|FileDescription|ProductName)", )"Heronite"', r'\1"Dante"', t))
+
 print(f"Listo: {total} archivos más modificados. Revisa con: git diff")
